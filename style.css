@@ -1,0 +1,26 @@
+*{
+    padding: 0;
+    margin: 0;
+    box-sizing: border-box;
+}
+
+#grid-container {
+    height: 12.4rem;
+    width: 12.4rem;
+    margin: auto;
+    margin-top: 4rem;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    gap: .2rem;
+    background-color: #000;
+
+}
+
+#grid-container .grid-cells {
+    font-size: 4rem;
+    width: 4rem;
+    height: 4rem;
+    background-color: #fff;
+    text-align: center;
+}
