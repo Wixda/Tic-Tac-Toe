@@ -1,4 +1,7 @@
 const gridContainer = document.querySelector('#grid-container');
+const restartBtn = document.querySelector('#restart-btn');
+const playerXScore = document.querySelector('#playerX');
+const playerOScore = document.querySelector('#playerO');
 
 // The logic that deals with the gameboard is written in this module
 const Gameboard = (function () {
@@ -69,22 +72,25 @@ const Gameboard = (function () {
     return {gameboard, fillSquare, emptyBoard, checkIfPlayerWins, isGameboardFull};
 })();
 
-const Player = function (playerSign) {
+function Player (playerSign) {
     let score = 0;
 
+    function increaseScore() {
+        return this.score + 1 // This line of code needs my attention because the score is not increasing whenever a player wins a game
+    }
     //Every time the play function is ran: one of the cells of the board should be filled and it should check if a player is winning
     const play = (row, column) => {
         Gameboard.fillSquare(row, column, playerSign)
 
         // This next if statement checks if any player is winning everytime the play function is called
         if(Gameboard.checkIfPlayerWins(playerSign)) {
-            score++;
+            score = increaseScore(); //This line of code needs my attention too
             Gameboard.emptyBoard();
             console.log(`Player ${playerSign} wins the match`);
         }
 
         if (Gameboard.isGameboardFull()) {
-            emptyBoard();
+            Gameboard.emptyBoard();
             console.log("gameover")
         } else {
             console.log("Game is still on")
@@ -92,7 +98,7 @@ const Player = function (playerSign) {
     
     }; 
 
-    return{score, play,}
+    return {score, play,}
 };
 
 const player1 = Player("X");
@@ -111,9 +117,13 @@ const Game = (function () {
             player2.play(row, column);
             lastPlayer = player2;
         }}
+
+    const restart = () => {
+        lastPlayer = null;
+    }
     
 
-    return {play};  
+    return { play, restart};  
 })();
 
 // The next module handles the dom logic
@@ -136,12 +146,33 @@ const Dom = (function () {
 
                 cellElement.textContent = cellValue;
 
+                // This ensures that when the cellelement are clicked, they are played on the appropriate row and column
+                cellElement.addEventListener('click', function () {
+
+                    // play the game and re-render the grid if the square has not been clicked before
+                    if (this.textContent ==="") {
+                         Game.play(row, column);
+                         renderGrid();
+                    }
+                })
+
                 gridContainer.appendChild(cellElement);
             }
         }
+
+        playerXScore.textContent = player1.score;
+        playerOScore.textContent = player2.score;
+
     }
 
     return {renderGrid}
 })();
 
 Dom.renderGrid();
+
+
+restartBtn.addEventListener('click', function() {
+    Gameboard.emptyBoard();
+    Game.restart();
+    Dom.renderGrid();
+})
